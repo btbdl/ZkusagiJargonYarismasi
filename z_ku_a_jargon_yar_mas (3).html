@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z Kuşağı Jargon Yarışması</title>
+  <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brutal: {
+              bg: '#FFFDF0',
+              ink: '#111111',
+              yellow: '#FFE600',
+              pink: '#FF3E9D',
+              mint: '#00E59B',
+              purple: '#8B5CF6',
+              orange: '#FF7A00',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #FFFDF0;
+      --ink: #111111;
+      --yellow: #FFE600;
+      --pink: #FF3E9D;
+      --mint: #00E59B;
+      --purple: #8B5CF6;
+      --orange: #FF7A00;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+      /* Pop-art halftone noktalı arka plan */
+      background-image: radial-gradient(rgba(17, 17, 17, 0.14) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+
+    /* Neo-Brutalist Temel Kart ve Gölge Sınıfları */
+    .brutal-box {
+      border: 3.5px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .brutal-box-sm {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .brutal-box-lg {
+      border: 4px solid var(--ink);
+      box-shadow: 10px 10px 0 var(--ink);
+    }
+
+    /* Tıklanabilir Buton Efekti */
+    .brutal-btn {
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.15s ease;
+      cursor: pointer;
+    }
+    .brutal-btn:hover:not(:disabled) {
+      transform: translate(-2px, -3px);
+      box-shadow: 7px 8px 0 var(--ink);
+    }
+    .brutal-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .brutal-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: translate(2px, 2px);
+      filter: grayscale(0.4);
+    }
+
+    /* Üst Kayan Bant (Marquee Ticker) */
+    .marquee-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 4px solid var(--ink);
+      background: var(--ink);
+      color: var(--yellow);
+    }
+    .marquee-track {
+      display: inline-flex;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Şık Kart Durumları */
+    .option-card {
+      background: #ffffff;
+    }
+    .option-card.correct {
+      background: var(--mint) !important;
+      color: var(--ink) !important;
+      transform: translate(-2px, -3px);
+      box-shadow: 8px 8px 0 var(--ink) !important;
+    }
+    .option-card.wrong {
+      background: var(--pink) !important;
+      color: #ffffff !important;
+      animation: brutalShake 0.38s ease;
+    }
+    .option-card.eliminated {
+      background: #e5e5e5 !important;
+      color: #666 !important;
+      text-decoration: line-through;
+      opacity: 0.45;
+      pointer-events: none;
+      box-shadow: 2px 2px 0 var(--ink) !important;
+      transform: translate(2px, 2px);
+    }
+    @keyframes brutalShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* X2 Aktif Çerçeve Animasyonu */
+    .x2-live {
+      background: #FFF3A1 !important;
+      box-shadow: 10px 10px 0 var(--orange), 14px 14px 0 var(--ink) !important;
+      animation: x2Pulse 1s ease-in-out infinite alternate;
+    }
+    @keyframes x2Pulse {
+      from { transform: translateY(0); }
+      to { transform: translateY(-2px); }
+    }
+
+    /* Sticker Hafif Eğim */
+    .sticker-tilt-l { transform: rotate(-1.6deg); }
+    .sticker-tilt-r { transform: rotate(1.4deg); }
+
+    /* Konfeti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Toast Animasyonu */
+    @keyframes popToast {
+      0% { opacity: 0; transform: translate(-50%, 24px) rotate(-2deg) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, 0) rotate(-1deg) scale(1); }
+    }
+    .toast-pop {
+      animation: popToast 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    /* Özel Scrollbar */
+    .brutal-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .brutal-scroll::-webkit-scrollbar-track {
+      background: #fff;
+      border-left: 2px solid var(--ink);
+    }
+    .brutal-scroll::-webkit-scrollbar-thumb {
+      background: var(--purple);
+      border: 2px solid var(--ink);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Konfeti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 1. KAYAN BANT (MARQUEE TICKER) -->
+  <div class="marquee-wrap py-2 font-mono font-extrabold text-xs sm:text-sm tracking-wider select-none sticky top-0 z-30">
+    <div class="marquee-track">
+      <span class="mx-4">Z KUŞAĞI JARGON YARIŞMASI ★ 60 SORU ★ 3 JOKER ★ +10 PUAN ★</span>
+      <span class="mx-4">Z KUŞAĞI JARGON YARIŞMASI ★ 60 SORU ★ 3 JOKER ★ +10 PUAN ★</span>
+      <span class="mx-4">Z KUŞAĞI JARGON YARIŞMASI ★ 60 SORU ★ 3 JOKER ★ +10 PUAN ★</span>
+      <span class="mx-4">Z KUŞAĞI JARGON YARIŞMASI ★ 60 SORU ★ 3 JOKER ★ +10 PUAN ★</span>
+    </div>
+  </div>
+
+  <!-- 2. ANA KONTEYNER -->
+  <div class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col gap-5">
+
+    <!-- ÜST HUD (Başlık, Puan, Soru Sayacı, Ses) -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="brutal-box-sm bg-brutal-yellow px-3 py-1.5 font-display font-bold text-xl sm:text-2xl sticker-tilt-l select-none">
+          Z Kuşağı Jargon Yarışması
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
+        <!-- Soru Sayacı -->
+        <div class="brutal-box-sm bg-white px-3 py-1.5 font-mono font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-brutal-purple border-2 border-brutal-ink"></span>
+          <span id="counter-text">1 / 60</span>
+        </div>
+
+        <!-- Puan -->
+        <div class="brutal-box-sm bg-brutal-mint px-3 py-1.5 font-mono font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <span>★</span>
+          <span id="score-text">0</span>
+          <span class="hidden sm:inline">PUAN</span>
+        </div>
+
+        <!-- Ses Aç/Kapa -->
+        <button id="mute-btn" type="button" title="Sesi Aç / Kapat"
+          class="brutal-btn bg-brutal-orange text-brutal-ink px-2.5 py-1.5 font-mono font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">SES</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SEGMENTLİ İLERLEME ÇUBUĞU -->
+    <div class="brutal-box-sm bg-white p-1.5 rounded-none">
+      <div class="flex items-center justify-between text-[11px] font-mono font-extrabold uppercase mb-1 px-0.5">
+        <span>İLERLEME</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="w-full h-4 bg-zinc-200 border-2 border-brutal-ink relative overflow-hidden">
+        <div id="progress-fill" class="h-full bg-brutal-purple transition-all duration-300 ease-out" style="width: 0%;"></div>
+        <!-- Bloklu Çizgi Deseni -->
+        <div class="absolute inset-0 pointer-events-none"
+          style="background-image: repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(17,17,17,0.35) 18px, rgba(17,17,17,0.35) 20px);"></div>
+      </div>
+    </div>
+
+    <!-- ANA SORU KARTI -->
+    <main id="question-card" class="brutal-box-lg bg-white p-4 sm:p-7 relative transition-all duration-200">
+      <!-- X2 Aktif Etiketi -->
+      <div id="x2-badge" class="hidden absolute -top-4 -right-2 sm:right-4 brutal-box-sm bg-brutal-orange text-brutal-ink font-mono font-extrabold text-xs px-3 py-1 sticker-tilt-r z-10">
+        ⚡ X2 AKTİF • 2 HAK!
+      </div>
+
+      <!-- Soru Başlığı -->
+      <div class="mb-5 sm:mb-6">
+        <div class="inline-flex items-center gap-2 brutal-box-sm bg-brutal-yellow px-3 py-1 font-mono font-extrabold text-[11px] sm:text-xs uppercase mb-3">
+          <span>SORU #<span id="q-number">1</span></span>
+          <span>•</span>
+          <span>+10 PUAN</span>
+        </div>
+        <h2 id="question-text" class="font-display font-bold text-3xl sm:text-5xl tracking-tight leading-tight text-brutal-ink">
+          Yükleniyor...
+        </h2>
+        <p class="font-mono text-xs sm:text-sm font-bold text-zinc-600 mt-1">
+          Bu jargon ne anlama geliyor?
+        </p>
+      </div>
+
+      <!-- ŞIKLAR: 2x2 GRID (Mobilde Tek Sütun) -->
+      <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
+        <!-- JS ile doldurulacak -->
+      </div>
+
+      <!-- JOKER STICKER BARI -->
+      <div class="pt-4 border-t-[3px] border-dashed border-brutal-ink">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono font-extrabold text-xs uppercase bg-brutal-ink text-brutal-yellow px-2.5 py-0.5">
+            JOKERLER
+          </span>
+          <span class="font-mono font-bold text-[11px] text-zinc-600">
+            Her joker 1 kez kullanılır
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <!-- X2 Joker -->
+          <button id="x2-btn" type="button"
+            class="brutal-btn bg-brutal-yellow text-brutal-ink p-2.5 sm:p-3.5 flex flex-col sm:flex-row items-center justify-center gap-2 sticker-tilt-l">
+            <span class="font-mono font-extrabold text-base sm:text-lg bg-brutal-ink text-brutal-yellow px-2 py-0.5 border-2 border-brutal-ink">
+              X2
+            </span>
+            <span class="text-center sm:text-left leading-tight">
+              <span class="block font-display font-bold text-xs sm:text-sm">Çift Hak</span>
+              <span class="hidden sm:block font-mono text-[10px]">2 deneme verir</span>
+            </span>
+          </button>
+
+          <!-- :2 Joker -->
+          <button id="elim-btn" type="button"
+            class="brutal-btn bg-brutal-mint text-brutal-ink p-2.5 sm:p-3.5 flex flex-col sm:flex-row items-center justify-center gap-2">
+            <span class="font-mono font-extrabold text-base sm:text-lg bg-brutal-ink text-brutal-mint px-2 py-0.5 border-2 border-brutal-ink">
+              :2
+            </span>
+            <span class="text-center sm:text-left leading-tight">
+              <span class="block font-display font-bold text-xs sm:text-sm">Yarı Yarıya</span>
+              <span class="hidden sm:block font-mono text-[10px]">2 yanlışı eler</span>
+            </span>
+          </button>
+
+          <!-- Doğruyu Göster Joker -->
+          <button id="reveal-btn" type="button"
+            class="brutal-btn bg-brutal-purple text-white p-2.5 sm:p-3.5 flex flex-col sm:flex-row items-center justify-center gap-2 sticker-tilt-r">
+            <span class="font-mono font-extrabold text-base sm:text-lg bg-brutal-ink text-brutal-yellow px-2 py-0.5 border-2 border-brutal-ink">
+              👁
+            </span>
+            <span class="text-center sm:text-left leading-tight">
+              <span class="block font-display font-bold text-xs sm:text-sm">Doğruyu Gör</span>
+              <span class="hidden sm:block font-mono text-[10px]">Cevabı bildirir</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. AÇILIR/KAPANIR CANLI PUAN & İLERLEME TABLOSU (60 Soruluk) -->
+    <section class="brutal-box bg-white">
+      <button id="table-toggle-btn" type="button"
+        class="w-full px-4 py-3 flex items-center justify-between bg-brutal-yellow border-b-[3px] border-brutal-ink font-display font-bold text-sm sm:text-base cursor-pointer hover:bg-amber-300 transition">
+        <span class="flex items-center gap-2">
+          <span>📋</span>
+          <span>PUAN & İLERLEME TABLOSU (60 SORU)</span>
+        </span>
+        <span id="table-arrow" class="font-mono font-extrabold text-xs bg-brutal-ink text-brutal-yellow px-2 py-0.5">
+          GÖSTER ▼
+        </span>
+      </button>
+      <div id="table-body-wrap" class="hidden max-h-64 overflow-y-auto brutal-scroll p-3 bg-[#FFFDF0]">
+        <div id="progress-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 font-mono text-[11px] font-extrabold">
+          <!-- JS ile doldurulacak -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 4. SONUÇ (OVERLAY) MODALI -->
+  <div id="overlay" role="dialog" aria-modal="true" aria-hidden="true"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="brutal-box-lg bg-brutal-yellow max-w-md w-full p-6 sm:p-8 text-center relative">
+      <div id="overlay-badge" class="inline-block brutal-box-sm bg-brutal-pink text-white font-mono font-extrabold text-xs px-3 py-1 mb-3 sticker-tilt-l">
+        OYUN BİTTİ
+      </div>
+      <h2 id="overlay-title" class="font-display font-bold text-3xl sm:text-4xl text-brutal-ink mb-2">
+        😢 Elendiniz!
+      </h2>
+      <p id="overlay-text" class="font-mono font-bold text-sm text-brutal-ink mb-6">
+        Toplam Puan: 0
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="brutal-box-sm bg-white p-3">
+          <div class="font-mono text-[10px] font-extrabold uppercase text-zinc-500">TOPLAM PUAN</div>
+          <div id="overlay-score" class="font-display font-bold text-3xl text-brutal-ink">0</div>
+        </div>
+        <div class="brutal-box-sm bg-brutal-mint p-3">
+          <div class="font-mono text-[10px] font-extrabold uppercase text-brutal-ink">SORU</div>
+          <div id="overlay-reached" class="font-display font-bold text-3xl text-brutal-ink">1/60</div>
+        </div>
+      </div>
+
+      <button id="overlay-restart" type="button"
+        class="brutal-btn w-full bg-brutal-ink text-brutal-yellow py-3.5 px-6 font-display font-bold text-lg uppercase tracking-wide hover:bg-brutal-purple hover:text-white">
+        ↺ Baştan Başla
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST BİLDİRİM ALANI -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none w-full max-w-sm px-4 flex justify-center"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BİREBİR KORUNAN 60 SORULUK `pairs` LİSTESİ
+    // =========================================================================
+    const pairs = [
+      {term:"Bae",meaning:"Sevgili (Before Anyone Else)"},{term:"Baitlemek",meaning:"Bilerek tuzağa çekmek"},
+      {term:"Baya",meaning:"Oldukça, çok"},{term:"Bench yapmak",meaning:"Yedekte bekletmek"},
+      {term:"Beyin yakmak",meaning:"Çok düşündürmek"},{term:"Bff",meaning:"En iyi arkadaş"},
+      {term:"AFK",meaning:"Ekrandan uzakta olmak"},{term:"Akım",meaning:"Sosyal medyada trend"},
+      {term:"Altın vuruş",meaning:"Büyük etki yapan son hamle"},{term:"Anon",meaning:"Anonim kişi"},
+      {term:"Askıda bırakmak",meaning:"Cevap vermeyip konuşmayı kesmek"},{term:"Aynen",meaning:"Onaylamak"},
+      {term:"Ayfoncu",meaning:"iPhone kullanıcısı (alay)"},{term:"Ayvayı yemek",meaning:"Başına iş açmak"},
+      {term:"Fake",meaning:"Sahte"},{term:"Flex",meaning:"Gösteriş yapmak"},
+      {term:"FOMO",meaning:"Bir şeyi kaçırma korkusu"},{term:"Gaza gelmek",meaning:"Motive olmak"},
+      {term:"Goygoy",meaning:"Boş muhabbet"},{term:"Ghosting",meaning:"Aniden iletişimi kesmek"},
+      {term:"Glow up",meaning:"Olumlu değişim geçirmek"},{term:"Gamer",meaning:"Oyun tutkunu"},
+      {term:"Hadi bee",meaning:"Şaşırma ifadesi"},{term:"Haklamak",meaning:"Birini yenmek"},
+      {term:"Havalı",meaning:"Etkileyici"},{term:"İçerik kasmak",meaning:"Sürekli paylaşım yaparak görünür olmak"},
+      {term:"İfşa",meaning:"Gizli bilgiyi açığa vurmak"},{term:"Influencer",meaning:"Takipçileri etkileyen kişi"},
+      {term:"İkonik",meaning:"Dikkat çekici, unutulmaz"},{term:"Jilet gibi",meaning:"Kusursuz, şık"},
+      {term:"Kanka",meaning:"Yakın arkadaş"},{term:"Kapak",meaning:"Ağır cevap"},
+      {term:"Kasmak",meaning:"Aşırı çabalamak"},{term:"Like",meaning:"Beğeni"},
+      {term:"Lol",meaning:"Gülme ifadesi"},{term:"Lag",meaning:"Gecikme, donma"},
+      {term:"Meme",meaning:"İnternet esprisi"},{term:"Mood",meaning:"Ruh hali"},
+      {term:"Noob",meaning:"Acemi"},{term:"N’aber",meaning:"Ne haber?"},
+      {term:"Oha",meaning:"Aşırı şaşkınlık"},{term:"Online",meaning:"Çevrimiçi"},
+      {term:"Op",meaning:"Çok güçlü (overpowered)"},{term:"Post",meaning:"Sosyal medya paylaşımı"},
+      {term:"Reis",meaning:"Samimi hitap, lider"},{term:"Random",meaning:"Rastgele"},
+      {term:"Roast",meaning:"Esprili şekilde eleştirmek"},{term:"Spam",meaning:"Gereksiz mesajlar"},
+      {term:"Sallamak",meaning:"Uydurmak, atmak"},{term:"Stalklamak",meaning:"Gizlice takip etmek"},
+      {term:"Troll",meaning:"Kışkırtıcı kişi"},{term:"Takılmak",meaning:"Vakit geçirmek"},
+      {term:"Ulan",meaning:"Samimi/kızgın hitap"},{term:"Vibe",meaning:"Ortam hissi"},
+      {term:"Viral",meaning:"Hızla yayılmak"},{term:"Yallah",meaning:"Haydi, git"},
+      {term:"Yeet",meaning:"Fırlatmak, atmak"},{term:"Yıkılmak",meaning:"Çok üzülmek veya hayran olmak"},
+      {term:"Zort",meaning:"Ters gitmek"},{term:"Zombi gibi",meaning:"Uykusuz, bitkin"}
+    ];
+
+    // =========================================================================
+    // 2. RETRO-ARCADE WEB AUDIO API SES MOTORU
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChipTone(freq, type, dur, delay = 0, vol = 0.1) {
+      if (isMuted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+        gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + delay + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur + 0.02);
+      } catch (_) {}
+    }
+
+    const SFX = {
+      click() { playChipTone(420, 'square', 0.06, 0, 0.06); },
+      correct() {
+        playChipTone(523.25, 'square', 0.09, 0, 0.09);
+        playChipTone(659.25, 'square', 0.09, 0.08, 0.09);
+        playChipTone(1046.5, 'square', 0.18, 0.16, 0.1);
+      },
+      wrong() {
+        playChipTone(190, 'sawtooth', 0.16, 0, 0.12);
+        playChipTone(135, 'sawtooth', 0.28, 0.14, 0.12);
+      },
+      joker() {
+        playChipTone(660, 'triangle', 0.08, 0, 0.12);
+        playChipTone(880, 'square', 0.14, 0.07, 0.09);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          playChipTone(f, 'square', 0.18, i * 0.1, 0.1);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 3. YARDIMCI FONKSİYONLAR & DURUM
+    // =========================================================================
+    function shuffle(a) {
+      const arr = a.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    const questionPool = pairs.map(p => {
+      const wrongs = shuffle(pairs.map(x => x.meaning).filter(m => m !== p.meaning)).slice(0, 3);
+      const opts = shuffle([p.meaning, ...wrongs]);
+      return { q: p.term, options: opts, answer: opts.indexOf(p.meaning), points: 10 };
+    });
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const BADGE_COLORS = ['bg-brutal-yellow', 'bg-brutal-mint', 'bg-brutal-pink text-white', 'bg-brutal-purple text-white'];
+
+    let questions = [];
+    let current = 0;
+    let score = 0;
+    let x2Used = false;
+    let x2Active = false;
+    let elimUsed = false;
+    let revealUsed = false;
+    let attempts = 0;
+    let maxAttempts = 1;
+    let inputLocked = false;
+
+    // DOM Elementleri
+    const counterText = document.getElementById('counter-text');
+    const scoreText = document.getElementById('score-text');
+    const progressPct = document.getElementById('progress-pct');
+    const progressFill = document.getElementById('progress-fill');
+    const questionCard = document.getElementById('question-card');
+    const qNumber = document.getElementById('q-number');
+    const questionText = document.getElementById('question-text');
+    const optionsGrid = document.getElementById('options-grid');
+    const x2Badge = document.getElementById('x2-badge');
+
+    const x2Btn = document.getElementById('x2-btn');
+    const elimBtn = document.getElementById('elim-btn');
+    const revealBtn = document.getElementById('reveal-btn');
+
+    const progressGrid = document.getElementById('progress-grid');
+    const overlay = document.getElementById('overlay');
+    const overlayBadge = document.getElementById('overlay-badge');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayText = document.getElementById('overlay-text');
+    const overlayScore = document.getElementById('overlay-score');
+    const overlayReached = document.getElementById('overlay-reached');
+    const overlayRestart = document.getElementById('overlay-restart');
+
+    // =========================================================================
+    // 4. TOAST BİLDİRİMİ
+    // =========================================================================
+    let toastTimer = null;
+    function toast(text, bgClass = 'bg-brutal-ink text-brutal-yellow') {
+      const container = document.getElementById('toast-container');
+      container.innerHTML = '';
+      const d = document.createElement('div');
+      d.className = `toast-pop brutal-box-sm ${bgClass} px-4 py-2.5 font-mono font-extrabold text-xs sm:text-sm text-center`;
+      d.textContent = text;
+      container.appendChild(d);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => d.remove(), 2100);
+    }
+
+    // =========================================================================
+    // 5. KONFETİ / YILDIZ PATLAMASI
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const palette = ['#FFE600', '#FF3E9D', '#00E59B', '#8B5CF6', '#FF7A00', '#111111'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 180,
+        size: 7 + Math.random() * 9,
+        vx: -3 + Math.random() * 6,
+        vy: 3.5 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: -0.14 + Math.random() * 0.28,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      }));
+
+      let frames = 0;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 210) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      frame();
+    }
+
+    // =========================================================================
+    // 6. PUAN & İLERLEME TABLOSU
+    // =========================================================================
+    function buildProgressGrid() {
+      progressGrid.innerHTML = '';
+      questions.forEach((q, i) => {
+        const cell = document.createElement('div');
+        cell.id = 'cell-' + i;
+        cell.className = 'border-2 border-brutal-ink p-1.5 text-center leading-tight transition-colors';
+        cell.innerHTML = `<div>#${i + 1}</div><div class="text-[9px] opacity-80">${q.points}P</div>`;
+        progressGrid.appendChild(cell);
+      });
+      updateProgressGrid();
+    }
+
+    function updateProgressGrid() {
+      questions.forEach((_, i) => {
+        const cell = document.getElementById('cell-' + i);
+        if (!cell) return;
+        if (i < current) {
+          cell.className = 'border-2 border-brutal-ink p-1.5 text-center leading-tight bg-brutal-mint text-brutal-ink';
+        } else if (i === current) {
+          cell.className = 'border-2 border-brutal-ink p-1.5 text-center leading-tight bg-brutal-yellow text-brutal-ink shadow-[2px_2px_0_#111] scale-105';
+        } else {
+          cell.className = 'border-2 border-brutal-ink p-1.5 text-center leading-tight bg-white text-zinc-500';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. OYUN MANTIĞI
+    // =========================================================================
+    function updateHUD() {
+      const shown = Math.min(current + 1, questions.length);
+      counterText.textContent = `${shown} / ${questions.length}`;
+      qNumber.textContent = shown;
+      scoreText.textContent = score;
+      const pct = Math.round((current / questions.length) * 100);
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function setX2UI(active) {
+      if (active) {
+        questionCard.classList.add('x2-live');
+        x2Badge.classList.remove('hidden');
+      } else {
+        questionCard.classList.remove('x2-live');
+        x2Badge.classList.add('hidden');
+      }
+    }
+
+    function showOv(isWin, message) {
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      overlay.setAttribute('aria-hidden', 'false');
+      if (isWin) {
+        overlayBadge.textContent = 'TEBRİKLER';
+        overlayBadge.className = 'inline-block brutal-box-sm bg-brutal-mint text-brutal-ink font-mono font-extrabold text-xs px-3 py-1 mb-3 sticker-tilt-l';
+        overlayTitle.textContent = '🎉 Şampiyonsun!';
+        SFX.victory();
+        launchConfetti();
+      } else {
+        overlayBadge.textContent = 'OYUN BİTTİ';
+        overlayBadge.className = 'inline-block brutal-box-sm bg-brutal-pink text-white font-mono font-extrabold text-xs px-3 py-1 mb-3 sticker-tilt-l';
+        overlayTitle.textContent = '😢 Elendiniz!';
+      }
+      overlayText.textContent = message;
+      overlayScore.textContent = score;
+      overlayReached.textContent = `${Math.min(current + (isWin ? 0 : 1), questions.length)}/${questions.length}`;
+    }
+
+    function hideOv() {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function reset() {
+      questions = shuffle(questionPool);
+      current = 0;
+      score = 0;
+      x2Used = false;
+      x2Active = false;
+      elimUsed = false;
+      revealUsed = false;
+      attempts = 0;
+      maxAttempts = 1;
+      inputLocked = false;
+
+      x2Btn.disabled = false;
+      elimBtn.disabled = false;
+      revealBtn.disabled = false;
+      setX2UI(false);
+      hideOv();
+      buildProgressGrid();
+      showQ();
+    }
+
+    function showQ() {
+      if (current >= questions.length) {
+        updateHUD();
+        updateProgressGrid();
+        showOv(true, `Tüm ${questions.length} soruyu tamamladın! Toplam Puan: ${score}`);
+        return;
+      }
+
+      // Her yeni soruda tüm geçici durumları ve kilidi sıfırla
+      attempts = 0;
+      maxAttempts = 1;
+      x2Active = false;
+      inputLocked = false;
+      setX2UI(false);
+
+      const q = questions[current];
+      questionText.textContent = `"${q.q}"`;
+      optionsGrid.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.i = i;
+        b.className = 'brutal-btn option-card w-full text-left p-3.5 sm:p-4 flex items-center gap-3 font-display font-bold text-sm sm:text-base';
+        b.innerHTML = `
+          <span class="flex-shrink-0 w-9 h-9 border-2 border-brutal-ink ${BADGE_COLORS[i]} font-mono font-extrabold text-sm flex items-center justify-center shadow-[2px_2px_0_#111]">
+            ${LETTERS[i]}
+          </span>
+          <span class="leading-snug">${opt}</span>
+        `;
+        b.addEventListener('click', () => check(i, b));
+        optionsGrid.appendChild(b);
+      });
+
+      updateHUD();
+      updateProgressGrid();
+    }
+
+    function check(i, btn) {
+      if (inputLocked || btn.disabled) return;
+      const q = questions[current];
+
+      if (i === q.answer) {
+        inputLocked = true;
+        btn.classList.add('correct');
+        score += q.points;
+        SFX.correct();
+        setX2UI(false);
+        current++;
+        scoreText.textContent = score;
+        setTimeout(showQ, 550);
+      } else {
+        attempts++;
+        SFX.wrong();
+        btn.classList.add('wrong');
+
+        if (maxAttempts === 2 && attempts < 2) {
+          btn.disabled = true;
+          toast('Yanlış! X2 aktif — bir hakkın daha var.', 'bg-brutal-orange text-brutal-ink');
+          setTimeout(() => {
+            btn.classList.remove('wrong');
+            btn.classList.add('eliminated');
+          }, 380);
+        } else {
+          inputLocked = true;
+          const correctBtn = [...optionsGrid.children].find(x => Number(x.dataset.i) === q.answer);
+          if (correctBtn) correctBtn.classList.add('correct');
+          setTimeout(() => {
+            setX2UI(false);
+            showOv(false, `Toplam Puan: ${score} (Doğru cevap: "${q.options[q.answer]}")`);
+          }, 750);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. JOKER BUTONLARI (Birebir aynı kurallar)
+    // =========================================================================
+    x2Btn.addEventListener('click', () => {
+      if (x2Used || inputLocked) return;
+      x2Used = true;
+      // Sadece mevcut soruda geçerli: sonraki soruya taşınmaz
+      maxAttempts = 2;
+      attempts = 0;
+      x2Btn.disabled = true;
+      setX2UI(true);
+      SFX.joker();
+      toast('X2 aktif: Yalnızca bu soruda 2 deneme hakkın var!', 'bg-brutal-yellow text-brutal-ink');
+    });
+
+    elimBtn.addEventListener('click', () => {
+      if (elimUsed || inputLocked) return;
+      const q = questions[current];
+      const wrongs = q.options.map((_, i) => i).filter(i => i !== q.answer);
+      shuffle(wrongs).slice(0, 2).forEach(idx => {
+        const b = [...optionsGrid.children].find(x => Number(x.dataset.i) === idx);
+        if (b) {
+          b.disabled = true;
+          b.classList.add('eliminated');
+        }
+      });
+      elimUsed = true;
+      elimBtn.disabled = true;
+      SFX.joker();
+      toast(':2 joker kullanıldı — 2 yanlış şık elendi.', 'bg-brutal-mint text-brutal-ink');
+    });
+
+    revealBtn.addEventListener('click', () => {
+      if (revealUsed || inputLocked) return;
+      const q = questions[current];
+      revealUsed = true;
+      revealBtn.disabled = true;
+      SFX.joker();
+      toast('Doğru cevap: ' + q.options[q.answer], 'bg-brutal-purple text-white');
+    });
+
+    // =========================================================================
+    // 9. KONTROLLER
+    // =========================================================================
+    overlayRestart.addEventListener('click', () => {
+      SFX.click();
+      reset();
+    });
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('sound-icon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('sound-label').textContent = isMuted ? 'SESSİZ' : 'SES';
+      if (!isMuted) SFX.click();
+    });
+
+    const tableWrap = document.getElementById('table-body-wrap');
+    const tableArrow = document.getElementById('table-arrow');
+    document.getElementById('table-toggle-btn').addEventListener('click', () => {
+      SFX.click();
+      const isHidden = tableWrap.classList.toggle('hidden');
+      tableArrow.textContent = isHidden ? 'GÖSTER ▼' : 'GİZLE ▲';
+    });
+
+    // Başlat
+    reset();
+  </script>
+</body>
+</html>
